@@ -391,10 +391,15 @@
         </div>
     </div>
 
+    <script src="config.js"></script>
     <script>
         // Identificação do aluno logado
-        const alunoId = localStorage.getItem("id_usuario") || 1;
+        const alunoId = localStorage.getItem("id_usuario");
         const alunoNome = localStorage.getItem("nome_usuario");
+
+        if (!alunoId || localStorage.getItem("tipo_usuario") !== "aluno") {
+            window.location.href = "login_usuario.html";
+        }
 
         if (alunoNome) {
             document.getElementById("nome-aluno").textContent = alunoNome;
@@ -476,7 +481,7 @@
             `;
 
             try {
-                const resposta = await fetch(`http://127.0.0.1:5000/treinos/${alunoId}`);
+                const resposta = await fetch(`${window.API_BASE}/treinos/${alunoId}`);
 
                 if (!resposta.ok) {
                     throw new Error("Erro ao consultar seus treinos.");
@@ -605,39 +610,31 @@
                 return;
             }
 
-            const novoTreinoObj = {
-                id_treino: Date.now(),
-                nome,
-                descricao,
-                exercicios: exerciciosNovoTreino.slice()
-            };
-
             try {
-                const resposta = await fetch("http://127.0.0.1:5000/treinos", {
+                const resposta = await fetch(`${window.API_BASE}/treinos`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        id_usuario: Number(alunoId),
+                        id_aluno: Number(alunoId),
                         nome,
                         descricao,
                         exercicios: exerciciosNovoTreino
                     })
                 });
 
-                if (resposta.ok) {
-                    await carregarMeusTreinos();
-                    fecharSubtelaCriarTreino();
-                    alert("Treino criado com sucesso!");
-                    return;
-                }
-            } catch (erro) {
-                console.warn("Backend indisponível, salvando localmente na sessão:", erro);
-            }
+                const dados = await resposta.json();
 
-            // Fallback local caso o backend não responda
-            meusTreinosCache.push(novoTreinoObj);
-            renderizarListaMeusTreinos();
-            fecharSubtelaCriarTreino();
+                if (!resposta.ok) {
+                    throw new Error(dados.mensagem || "Erro ao cadastrar treino.");
+                }
+
+                await carregarMeusTreinos();
+                fecharSubtelaCriarTreino();
+                alert("Treino criado com sucesso!");
+            } catch (erro) {
+                console.error("Erro ao cadastrar treino:", erro);
+                alert(erro.message || "Não foi possível conectar ao servidor.");
+            }
         }
 
         // ================= TODOS EXERCÍCIOS =================
@@ -706,7 +703,7 @@
 
         async function carregarTodosExercicios() {
             try {
-                const resposta = await fetch("http://127.0.0.1:5000/exercicios");
+                const resposta = await fetch(`${window.API_BASE}/exercicios`);
                 const exercicios = await resposta.json();
 
                 if (!resposta.ok) {
@@ -718,15 +715,7 @@
 
             } catch (erro) {
                 console.error("Erro ao carregar exercícios:", erro);
-                // Fallback de exemplos caso o servidor não esteja ativo
-                if (todosExerciciosCache.length === 0) {
-                    todosExerciciosCache = [
-                        { id_exercicio: 1, nome: "Supino Reto com Barra", maquina: "Banco Reto + Barra", descricao: "Deitado no banco reto, desça a barra controlando até o peito e empurre para cima." },
-                        { id_exercicio: 2, nome: "Puxada Alta", maquina: "Pulley / Cabo Alto", descricao: "Puxe a barra em direção à parte superior do peito contraindo as costas." },
-                        { id_exercicio: 3, nome: "Leg Press 45º", maquina: "Leg Press 45º", descricao: "Empurre a plataforma mantendo os pés na largura dos ombros." },
-                        { id_exercicio: 4, nome: "Elevação Lateral", maquina: "Halteres", descricao: "Eleve os braços lateralmente até a altura dos ombros." }
-                    ];
-                }
+                todosExerciciosCache = [];
                 renderizarListaTodosExercicios();
             }
         }

@@ -2,45 +2,63 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Professor</title>
 </head>
-<body  style="background-color: rgb(34, 27, 27);">
+<body style="background-color: rgb(34, 27, 27); color: white; font-family: sans-serif; margin: 0; min-height: 100vh;">
+    <a href="entrada.html" style="display: inline-block; margin: 20px; background-color: #388E3C; color: white; font-size: 18px; font-weight: bold; padding: 10px 20px; border-radius: 6px; text-decoration: none;">← Voltar</a>
 
-<h1 style="text-align: center;margin-top: 40px;font-size: 50px;color:white">Login Professor</h1>
+    <h1 style="text-align: center; margin-top: 40px; font-size: 45px;">Login Professor</h1>
 
-    <!-- Botão Voltar -->
-    <button onclick="window.location.href='entrada.html'" style="position: absolute; top: 20px; left: 20px; background-color: #388E3C; color: white; font-size: 18px; font-weight: bold; padding: 10px 20px; border-radius: 6px; border: none; text-decoration: none; cursor: pointer; box-shadow: 0px 4px 6px rgba(0,0,0,0.3);">
-        ← Voltar
-    </button>
+    <form id="form-login" style="background-color: rgba(107, 93, 93, 0.25); padding: 30px; border-radius: 10px; width: min(400px, calc(100% - 80px)); margin: 20px auto;">
+        <label for="email" style="font-size: 22px; display: block; margin: 12px 0 8px; font-weight: bold;">E-mail</label>
+        <input type="email" id="email" required autocomplete="username" style="font-size: 18px; box-sizing: border-box; padding: 10px; width: 100%;">
 
-<div style="background-color: rgba(107, 93, 93, 0.25); padding: 30px; border-radius: 10px; width: 400px; margin: 20px auto;">
+        <label for="senha" style="font-size: 22px; display: block; margin: 24px 0 8px; font-weight: bold;">Senha</label>
+        <input type="password" id="senha" required autocomplete="current-password" style="font-size: 18px; box-sizing: border-box; padding: 10px; width: 100%;">
 
-<!--todas as colunas -->
-<div style="width: 100%; display: block; justify-content: space-between; color: white";>
+        <p id="mensagem-login" role="alert" style="min-height: 22px; color: #ff9999;"></p>
 
-    <label for="e-mail" style="font-size: 35px; margin-left: 145px;display: block; margin-top: 40px; font-weight: bold;">e-mail</label>
+        <button type="submit" style="display: block; margin: 24px auto 0; background-color: #42444d; color: white; border: none; font-size: 22px; font-weight: bold; padding: 12px 40px; border-radius: 6px; cursor: pointer;">
+            Confirmar
+        </button>
+    </form>
 
-    <br>
+    <script src="config.js"></script>
+    <script>
+        document.getElementById("form-login").addEventListener("submit", async event => {
+            event.preventDefault();
 
-    <input type="text" id="e-mail" style="font-size: 20px; margin-left: 20px; margin-top: 5px; padding: 5px; width: 340px;">
-</div>
+            const mensagem = document.getElementById("mensagem-login");
+            mensagem.textContent = "Verificando acesso...";
 
-<div style=" margin-top: 100px;">
+            try {
+                const resposta = await fetch(`${window.API_BASE}/login`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        email: document.getElementById("email").value.trim(),
+                        senha: document.getElementById("senha").value,
+                        tipo: "professor"
+                    })
+                });
 
-    <label for="senha" style="font-size: 35px; margin-left: 145px; font-weight: bold;color: white;">Senha</label>
-    
-    <br>
+                const dados = await resposta.json();
 
-    <input type="password" id="senha" style="font-size: 20px; margin-left: 20px; margin-top: 20px; padding: 5px; width: 340px;">
-</div>
+                if (!resposta.ok) {
+                    mensagem.textContent = dados.erro || "Não foi possível realizar o login.";
+                    return;
+                }
 
-<div style="margin-left: 85px; margin-top: 110px;">
-    <button type="submit" style=" background-color: #388E3C; color:white; border:none; font-size: 30px; font-weight: bold; padding: 12px 40px; border-radius: 6px; cursor: pointer;">
-        Confirmar
-    </button>
-</div>
-</div>
-</div>
-</body>
+                localStorage.setItem("id_usuario", dados.id_usuario);
+                localStorage.setItem("nome_usuario", dados.nome);
+                localStorage.setItem("tipo_usuario", dados.tipo);
+                window.location.href = "tela_prof.html";
+            } catch (erro) {
+                console.error("Erro no login:", erro);
+                mensagem.textContent = "Não foi possível conectar ao servidor.";
+            }
+        });
+    </script>
 </body>
 </html>

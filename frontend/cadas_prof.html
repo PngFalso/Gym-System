@@ -13,7 +13,7 @@
 
     <h1 style="text-align: center; margin-top: 40px; font-size: 35px; color: white;">Cadastro Professor</h1>
 
-    <form action="http://127.0.0.1:5000/cadastro/professor" method="POST">
+    <form action="#" method="POST">
 
         <div style="width: 900px; display: flex; justify-content: space-between; color: white; margin-top: 40px;">
 
@@ -58,10 +58,6 @@
                     <input type="password" id="senha" name="senha" required style="font-size: 20px; padding: 5px; width: 340px;">
                 </div>
 
-                <div style="display: flex; flex-direction: column; gap: 8px;">
-                    <label for="endereco" style="font-size: 25px; font-weight: bold; text-align: center;">endereço</label>
-                    <input type="text" id="endereco" name="endereco" style="font-size: 20px; padding: 5px; width: 340px;">
-                </div>
 
             </div>
 
@@ -75,5 +71,9 @@
 
     </form>
 
+    <script src="config.js"></script>
+    <script>
+        document.querySelector("form").action = `${window.API_BASE}/cadastro/professor`;
+    </script>
 </body>
 </html>
