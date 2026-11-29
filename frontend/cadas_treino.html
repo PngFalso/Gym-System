@@ -228,8 +228,9 @@
         </section>
     </main>
 
+    <script src="config.js"></script>
     <script>
-        const API = "http://127.0.0.1:5000";
+        const API = window.API_BASE;
         const parametros = new URLSearchParams(window.location.search);
         const alunoId = Number(parametros.get("aluno_id"));
         const alunoNome = parametros.get("aluno_nome") || "Aluno não identificado";
