@@ -208,7 +208,7 @@
             <h2 style="margin-top: 0; margin-bottom: 20px;">Agenda de Horários / Aulas</h2>
 
             <!-- Formulário de agendamento -->
-            <form action="/agendamentos" method="POST" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;">
+            <form onsubmit="event.preventDefault(); alert('A agenda ainda não está conectada ao banco de dados.');" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;">
                 <input type="text" name="aluno_nome" placeholder="Nome do Aluno" required style="flex: 2; min-width: 180px; font-size: 16px; padding: 10px; border-radius: 6px; border: 1px solid #555; background-color: rgba(50, 45, 45, 0.8); color: white;">
                 
                 <input type="date" name="data_agendamento" required style="flex: 1; min-width: 140px; font-size: 16px; padding: 10px; border-radius: 6px; border: 1px solid #555; background-color: rgba(50, 45, 45, 0.8); color: white; color-scheme: dark;">
@@ -361,6 +361,7 @@
 
     <!-- Scripts da interface -->
 
+<script src="config.js"></script>
 <script>
     let alunoAtualId = null;
     let alunoAtualNome = "";
@@ -368,6 +369,15 @@
     let treinoEditandoId = null;
     let exerciciosDisponiveis = [];
     let exerciciosEdicao = [];
+
+    if (!localStorage.getItem("id_usuario") || localStorage.getItem("tipo_usuario") !== "professor") {
+        window.location.href = "login_prof.html";
+    }
+
+    const nomeProfessor = localStorage.getItem("nome_usuario");
+    if (nomeProfessor) {
+        document.getElementById("nome-professor").textContent = nomeProfessor;
+    }
 
     async function mudarAba(nomeAba) {
         document.getElementById("aba-treinos").style.display =
@@ -417,7 +427,7 @@
         const lista = document.getElementById("lista-treinos");
 
         try {
-            const resposta = await fetch("http://127.0.0.1:5000/exercicios");
+            const resposta = await fetch(`${window.API_BASE}/exercicios`);
             const exercicios = await resposta.json();
 
             if (!resposta.ok) {
@@ -519,7 +529,7 @@
         dados.append("descricao", descricao);
 
         try {
-            const resposta = await fetch("http://127.0.0.1:5000/cadastro/exercicio", {
+            const resposta = await fetch(`${window.API_BASE}/cadastro/exercicio`, {
                 method: "POST",
                 body: dados
             });
@@ -568,7 +578,7 @@
         const lista = document.getElementById("lista-alunos");
 
         try {
-            const resposta = await fetch("http://127.0.0.1:5000/alunos");
+            const resposta = await fetch(`${window.API_BASE}/alunos`);
             const alunos = await resposta.json();
 
             if (!resposta.ok) {
@@ -654,7 +664,7 @@
 
         try {
             const resposta = await fetch(
-                `http://127.0.0.1:5000/treinos/${idAluno}`
+                `${window.API_BASE}/treinos/${idAluno}`
             );
 
             if (!resposta.ok) {
@@ -953,7 +963,7 @@
 
         try {
             const resposta = await fetch(
-                `http://127.0.0.1:5000/treinos/${treinoEditandoId}`,
+                `${window.API_BASE}/treinos/${treinoEditandoId}`,
                 {
                     method: "PUT",
                     headers: {
