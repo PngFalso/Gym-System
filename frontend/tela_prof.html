@@ -144,8 +144,8 @@
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                 <h2 style="margin: 0;">Gerenciamento de Exercício</h2>
                 
-                <button onclick="abrirSubtelaCriarExercicio()" style="background-color: #28a745; color: white; border: none; font-size: 16px; font-weight: bold; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
-                    Cadastrar Exercício
+                <button onclick="window.location.href='cadas_treino.html'" style="background-color: #28a745; color: white; border: none; font-size: 16px; font-weight: bold; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
+                    Criar Exercício
                 </button>
             </div>
             
@@ -153,6 +153,47 @@
 
             <div style="background-color: rgba(107, 93, 93, 0.25); border-radius: 8px; border: 1px solid #444; overflow: hidden;">
                 <ul id="lista-treinos" style="list-style-type: none; padding: 0; margin: 0;">
+                    
+                    <li style="border-bottom: 1px solid #444;">
+                        <details style="padding: 15px; cursor: pointer;">
+                            <summary style="font-size: 18px; font-weight: bold; outline: none;">Supino Reto com Barra</summary>
+                            <p style="margin-top: 10px; margin-bottom: 0; color: #ddd; font-size: 15px; line-height: 1.5;">
+                                <strong>Foco:</strong> Peitoral, tríceps e ombro anterior.<br>
+                                <strong>Descrição:</strong> Deitado no banco reto, segure a barra com uma pegada um pouco mais aberta que a largura dos ombros, desça controlando até o peito e empurre para cima.
+                            </p>
+                        </details>
+                    </li>
+
+                    <li style="border-bottom: 1px solid #444;">
+                        <details style="padding: 15px; cursor: pointer;">
+                            <summary style="font-size: 18px; font-weight: bold; outline: none;">Puxada Alta</summary>
+                            <p style="margin-top: 10px; margin-bottom: 0; color: #ddd; font-size: 15px; line-height: 1.5;">
+                                <strong>Foco:</strong> Dorsais (costas) e bíceps.<br>
+                                <strong>Descrição:</strong> Sentado na máquina, puxe a barra em direção à parte superior do peito, mantendo o tronco levemente inclinado para trás e contraindo as costas.
+                            </p>
+                        </details>
+                    </li>
+
+                    <li style="border-bottom: 1px solid #444;">
+                        <details style="padding: 15px; cursor: pointer;">
+                            <summary style="font-size: 18px; font-weight: bold; outline: none;">Leg Press 45º</summary>
+                            <p style="margin-top: 10px; margin-bottom: 0; color: #ddd; font-size: 15px; line-height: 1.5;">
+                                <strong>Foco:</strong> Quadríceps, glúteos e posteriores.<br>
+                                <strong>Descrição:</strong> Apoiado no equipamento com os pés na largura dos ombros, empurre a plataforma controlando o movimento na descida sem deixar os joelhos dobrarem para dentro.
+                            </p>
+                        </details>
+                    </li>
+
+                    <li>
+                        <details style="padding: 15px; cursor: pointer;">
+                            <summary style="font-size: 18px; font-weight: bold; outline: none;">Elevação Lateral</summary>
+                            <p style="margin-top: 10px; margin-bottom: 0; color: #ddd; font-size: 15px; line-height: 1.5;">
+                                <strong>Foco:</strong> Deltoides (ombros - porção lateral).<br>
+                                <strong>Descrição:</strong> Em pé com halteres ao lado do corpo, eleve os braços lateralmente até a altura dos ombros com uma leve flexão nos cotovelos.
+                            </p>
+                        </details>
+                    </li>
+
                 </ul>
             </div>
         </section>
@@ -262,101 +303,14 @@
             </div>
         </section>
 
-    <div id="subtela-criar-exercicio" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 1000;">
-
-        <div style="background: #302828; padding: 22px; border-radius: 8px; width: 90%; max-width: 600px; border: 1px solid #555;">
-
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                    <h3 style="margin: 0;">Criar exercício</h3>
-                    <p style="margin-top: 5px; color: #ddd;">Preencha o nome, a máquina utilizada e como fazer</p>
-                </div>
-
-            <button type="button" onclick="fecharSubtelaCriarExercicio()">Fechar</button>
+        <!-- Seção Agenda -->
+        <section id="aba-agenda" style="display: none;">
+            <h2>Agenda de Horários / Aulas</h2>
+            <div style="background-color: rgba(107, 93, 93, 0.25); border-radius: 8px; border: 1px solid #444; padding: 20px;">
+                <p style="font-size: 18px;">Área destinada ao gerenciamento da agenda e horários dos alunos.</p>
             </div>
+        </section>
 
-        <hr style="border-color: #555;">
-
-            <form id="form-exercicio" onsubmit="salvarNovoExercicio(event)">
-
-                <input type="text" id="input-nome-exercicio" placeholder="Nome do exercício" required style="width: 100%; box-sizing: border-box; padding: 12px; margin: 8px 0; background: #302828; color: white; border: 1px solid #666; border-radius: 6px;">
-
-                <input type="text" id="input-maquina-exercicio" placeholder="Máquina utilizada" required style="width: 100%; box-sizing: border-box; padding: 12px; margin: 8px 0; background: #302828; color: white; border: 1px solid #666; border-radius: 6px;">
-
-                <textarea id="input-descricao-exercicio" placeholder="Descrição de como fazer o exercício..." required style="width: 100%; box-sizing: border-box; height: 85px; padding: 12px; margin: 8px 0; background: #302828; color: white; border: 1px solid #666; border-radius: 6px;"></textarea>
-
-                <button type="submit" style="width: 100%; padding: 12px; margin-top: 5px; background: #28a745; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">
-                    Salvar exercício
-                </button>
-
-            </form>
-        </div>
-    </div>
-    <div id="subtela-editar-treino" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 1000; overflow-y: auto; padding: 20px 0;">
-
-        <div style="background: #302828; padding: 22px; border-radius: 8px; width: 90%; max-width: 600px; border: 1px solid #555; margin: auto;">
-
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                    <h3 style="margin: 0;">Editar treino</h3>
-                    <p style="margin-top: 5px; color: #ddd;">Altere as informações e os exercícios do treino</p>
-                </div>
-
-                <button type="button" onclick="fecharSubtelaEditarTreino()">Fechar</button>
-            </div>
-
-            <hr style="border-color: #555;">
-
-            <form id="form-editar-treino" onsubmit="salvarEdicaoTreino(event)">
-
-                <input
-                    type="text"
-                    id="input-nome-treino-edicao"
-                    placeholder="Nome do treino"
-                    required
-                    style="width: 100%; box-sizing: border-box; padding: 12px; margin: 8px 0; background: #302828; color: white; border: 1px solid #666; border-radius: 6px;"
-                >
-
-                <textarea
-                    id="input-descricao-treino-edicao"
-                    placeholder="Descrição do treino"
-                    style="width: 100%; box-sizing: border-box; height: 75px; padding: 12px; margin: 8px 0; background: #302828; color: white; border: 1px solid #666; border-radius: 6px;"
-                ></textarea>
-
-                <h4>Adicionar exercício</h4>
-
-                <div style="display: flex; gap: 8px;">
-                    <select
-                        id="select-exercicio-edicao"
-                        style="flex: 1; min-width: 0; padding: 10px; background: #302828; color: white; border: 1px solid #666; border-radius: 6px;"
-                    >
-                        <option value="">Selecione um exercício</option>
-                    </select>
-
-                    <button
-                        type="button"
-                        onclick="adicionarExercicioEdicao()"
-                        style="padding: 10px 15px; background: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer;"
-                    >
-                        Adicionar
-                    </button>
-                </div>
-
-                <h4>Exercícios do treino</h4>
-
-                <ul id="lista-exercicios-edicao" style="list-style: none; padding: 0; margin: 0 0 15px 0;">
-                </ul>
-
-                <button
-                    type="submit"
-                    style="width: 100%; padding: 12px; margin-top: 5px; background: #28a745; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;"
-                >
-                    Salvar alterações
-                </button>
-
-            </form>
-        </div>
-    </div>
     </main>
 
     <!-- Scripts da interface -->
@@ -494,14 +448,11 @@
 
             filtrarTreinos();
 
-        } catch (erro) {
-            console.error("Erro ao carregar exercícios:", erro);
+            document.getElementById('btn-alunos').style.borderColor = nomeAba === 'alunos' ? '#007bff' : 'transparent';
+            document.getElementById('btn-alunos').style.color = nomeAba === 'alunos' ? 'white' : '#aaa';
 
-            lista.innerHTML = `
-                <li style="padding: 18px; color: #ff7777;">
-                    Não foi possível carregar os exercícios.
-                </li>
-            `;
+            document.getElementById('btn-agenda').style.borderColor = nomeAba === 'agenda' ? '#007bff' : 'transparent';
+            document.getElementById('btn-agenda').style.color = nomeAba === 'agenda' ? 'white' : '#aaa';
         }
     }
 
