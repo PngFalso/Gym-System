@@ -113,6 +113,24 @@
         .btn-voltar:hover {
             background-color: #218838;
         }
+
+        .agenda-prof-layout { display:grid; grid-template-columns:minmax(280px, 1fr) minmax(300px, 1fr); gap:18px; }
+        .agenda-prof-card { background:rgba(107,93,93,.25); border:1px solid #444; border-radius:8px; padding:16px; }
+        .agenda-prof-cal-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+        .agenda-prof-cal-head button { background:#444; color:white; border:1px solid #666; border-radius:6px; padding:7px 11px; cursor:pointer; }
+        .agenda-prof-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
+        .agenda-prof-week { text-align:center; color:#aaa; font-size:12px; padding:6px 0; }
+        .agenda-prof-day { min-height:54px; border:1px solid #494141; border-radius:6px; background:#302828; color:white; cursor:pointer; padding:6px 2px; }
+        .agenda-prof-day:hover { border-color:#4ade80; }
+        .agenda-prof-day.selecionado { border:2px solid #4ade80; background:#344438; }
+        .agenda-prof-day.hoje { box-shadow:inset 0 0 0 1px #60a5fa; }
+        .agenda-prof-day.fora { opacity:.35; }
+        .agenda-prof-day strong { display:block; font-size:14px; }
+        .agenda-prof-day small { display:block; color:#4ade80; font-size:10px; margin-top:4px; }
+        .agenda-prof-lista { list-style:none; padding:0; margin:0; }
+        .agenda-prof-lista li { padding:14px 4px; border-bottom:1px solid #494141; }
+        .agenda-prof-lista li:last-child { border-bottom:0; }
+        @media(max-width:760px) { .agenda-prof-layout { grid-template-columns:1fr; } }
     </style>
 </head>
 <body style="background-color: rgb(34, 27, 27); margin: 0; font-family: sans-serif; color: white;">
@@ -246,68 +264,32 @@
 
         <!-- Seção Agenda -->
         <section id="aba-agenda" style="display: none;">
-            <h2 style="margin-top: 0; margin-bottom: 20px;">Agenda de Horários / Aulas</h2>
-
-            <!-- Formulário de agendamento -->
-            <form onsubmit="event.preventDefault(); alert('A agenda ainda não está conectada ao banco de dados.');" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;">
-                <input type="text" name="aluno_nome" placeholder="Nome do Aluno" required style="flex: 2; min-width: 180px; font-size: 16px; padding: 10px; border-radius: 6px; border: 1px solid #555; background-color: rgba(50, 45, 45, 0.8); color: white;">
-                
-                <input type="date" name="data_agendamento" required style="flex: 1; min-width: 140px; font-size: 16px; padding: 10px; border-radius: 6px; border: 1px solid #555; background-color: rgba(50, 45, 45, 0.8); color: white; color-scheme: dark;">
-                
-                <input type="time" name="hora_agendamento" required style="flex: 1; min-width: 110px; font-size: 16px; padding: 10px; border-radius: 6px; border: 1px solid #555; background-color: rgba(50, 45, 45, 0.8); color: white; color-scheme: dark;">
-                
-                <select name="tipo_atividade" required style="flex: 1; min-width: 160px; font-size: 16px; padding: 10px; border-radius: 6px; border: 1px solid #555; background-color: rgba(50, 45, 45, 0.8); color: white;">
-                    <option value="avaliacao_fisica">Avaliação Física</option>
-                    <option value="montagem_treino">Montagem de Treino</option>
-                    <option value="acompanhamento">Acompanhamento</option>
-                </select>
-
-                <button type="submit" style="background-color: #28a745; color: white; border: none; font-size: 16px; font-weight: bold; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
-                    Agendar
-                </button>
-            </form>
-
-            <!-- Lista de agendamentos -->
-            <div style="background-color: rgba(107, 93, 93, 0.25); border-radius: 8px; border: 1px solid #444; overflow: hidden;">
-                <ul id="lista-agenda" style="list-style-type: none; padding: 0; margin: 0;">
-                    <li class="item-agenda" data-id="1">
-                        <label>
-                            <div class="info-agenda">
-                                <strong style="font-size: 17px;">20/11/2026 às 08:00 — Lucas Silva</strong>
-                                <div style="color: #ddd; font-size: 14px; margin-top: 4px;">Atividade: Avaliação Física</div>
-                            </div>
-                            <input type="checkbox" name="concluido" value="1" class="check-concluido">
-                        </label>
-                    </li>
-
-                    <li class="item-agenda" data-id="2">
-                        <label>
-                            <div class="info-agenda">
-                                <strong style="font-size: 17px;">20/11/2026 às 09:30 — Mariana Costa</strong>
-                                <div style="color: #ddd; font-size: 14px; margin-top: 4px;">Atividade: Montagem de Treino</div>
-                            </div>
-                            <input type="checkbox" name="concluido" value="2" class="check-concluido">
-                        </label>
-                    </li>
-
-                    <li class="item-agenda" data-id="3">
-                        <label>
-                            <div class="info-agenda">
-                                <strong style="font-size: 17px;">20/11/2026 às 14:00 — Pedro Henrique</strong>
-                                <div style="color: #ddd; font-size: 14px; margin-top: 4px;">Atividade: Acompanhamento</div>
-                            </div>
-                            <input type="checkbox" name="concluido" value="3" class="check-concluido">
-                        </label>
-                    </li>
-                </ul>
+            <div style="margin-bottom:18px;">
+                <h2 style="margin:0 0 6px;">Agenda de Treinos</h2>
+                <p style="color:#ccc; margin:0;">Libere os dias em que a academia estará aberta. Os alunos só poderão agendar treinos nas datas liberadas.</p>
             </div>
-        </section>
 
-        <!-- Seção Agenda -->
-        <section id="aba-agenda" style="display: none;">
-            <h2>Agenda de Horários / Aulas</h2>
-            <div style="background-color: rgba(107, 93, 93, 0.25); border-radius: 8px; border: 1px solid #444; padding: 20px;">
-                <p style="font-size: 18px;">Área destinada ao gerenciamento da agenda e horários dos alunos.</p>
+            <div class="agenda-prof-layout">
+                <div class="agenda-prof-card">
+                    <div class="agenda-prof-cal-head">
+                        <button type="button" onclick="mudarMesAgendaProfessor(-1)">Anterior</button>
+                        <strong id="mes-ano-agenda-professor"></strong>
+                        <button type="button" onclick="mudarMesAgendaProfessor(1)">Próximo</button>
+                    </div>
+                    <div class="agenda-prof-grid" id="calendario-agenda-professor"></div>
+                    <button type="button" onclick="irParaHojeAgenda()" style="margin-top:12px;background:#555;color:white;border:1px solid #777;border-radius:6px;padding:8px 12px;cursor:pointer;">Ir para hoje</button>
+                </div>
+
+                <div class="agenda-prof-card">
+                    <h3 id="titulo-dia-agenda-professor" style="margin:0 0 8px;">Funcionamento do dia</h3>
+                    <div id="status-disponibilidade-professor" style="color:#ccc;margin-bottom:10px;">Selecione uma data.</div>
+                    <button id="btn-alterar-disponibilidade" type="button" onclick="alternarDisponibilidadeProfessor()" style="background:#218838;color:white;border:0;border-radius:6px;padding:9px 12px;cursor:pointer;margin-bottom:14px;">Bloquear dia para os alunos</button>
+                    <h4 style="margin:8px 0;">Agendamentos dos alunos</h4>
+                    <div id="resumo-agenda-professor" style="color:#ccc;margin-bottom:12px;">Selecione um dia no calendário.</div>
+                    <ul id="lista-agenda-professor" class="agenda-prof-lista">
+                        <li style="color:#ccc;">Selecione um dia para consultar os alunos.</li>
+                    </ul>
+                </div>
             </div>
         </section>
 
@@ -315,7 +297,9 @@
 
     <!-- Scripts da interface -->
 
-<script src="config.js"></script>
+<script>
+        const API_BASE = "http://127.0.0.1:5000";
+    </script>
 <script>
     let alunoAtualId = null;
     let alunoAtualNome = "";
@@ -364,6 +348,200 @@
         if (nomeAba === "alunos") {
             voltarParaListaAlunos();
         }
+
+        if (nomeAba === "agenda") {
+            const campoData = document.getElementById("filtro-data-agenda");
+            if (!campoData.value) {
+                campoData.value = obterDataHojeAgenda();
+            }
+            carregarAgendaProfessor();
+        }
+    }
+
+
+    let mesAgendaProfessor = new Date().getMonth();
+    let anoAgendaProfessor = new Date().getFullYear();
+    let diaSelecionadoAgendaProfessor = obterDataHojeAgenda();
+    let agendamentosAgendaProfessor = [];
+    let diasBloqueadosAgendaProfessor = {};
+
+    function obterDataHojeAgenda() {
+        const hoje = new Date();
+        return `${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,"0")}-${String(hoje.getDate()).padStart(2,"0")}`;
+    }
+
+    function formatarDataAgendaProfessor(data) {
+        return new Date(`${data}T12:00:00`).toLocaleDateString("pt-BR");
+    }
+
+    function periodoAgendaProfessor() {
+        const inicio = `${anoAgendaProfessor}-${String(mesAgendaProfessor+1).padStart(2,"0")}-01`;
+        const ultimoDia = new Date(anoAgendaProfessor, mesAgendaProfessor + 1, 0).getDate();
+        const fim = `${anoAgendaProfessor}-${String(mesAgendaProfessor+1).padStart(2,"0")}-${String(ultimoDia).padStart(2,"0")}`;
+        return {inicio, fim};
+    }
+
+    async function carregarDisponibilidadeProfessor() {
+        const {inicio, fim} = periodoAgendaProfessor();
+        try {
+            const params = new URLSearchParams({inicio, fim});
+            const resposta = await fetch(`${API_BASE}/agenda/disponibilidade?${params}`);
+            const dados = await resposta.json();
+            if (!resposta.ok) throw new Error(dados.mensagem || "Erro ao consultar disponibilidade.");
+            diasBloqueadosAgendaProfessor = {};
+            dados.forEach(item => diasBloqueadosAgendaProfessor[item.data] = true);
+            renderizarCalendarioAgendaProfessor();
+            atualizarStatusDisponibilidadeProfessor();
+        } catch (erro) {
+            console.error("Erro ao carregar dias bloqueados:", erro);
+            alert(erro.message || "Não foi possível carregar os dias bloqueados.");
+        }
+    }
+
+    function mudarMesAgendaProfessor(diferenca) {
+        const data = new Date(anoAgendaProfessor, mesAgendaProfessor + diferenca, 1);
+        mesAgendaProfessor = data.getMonth();
+        anoAgendaProfessor = data.getFullYear();
+        carregarDisponibilidadeProfessor();
+    }
+
+    function irParaHojeAgenda() {
+        const hoje = new Date();
+        mesAgendaProfessor = hoje.getMonth();
+        anoAgendaProfessor = hoje.getFullYear();
+        diaSelecionadoAgendaProfessor = obterDataHojeAgenda();
+        carregarDisponibilidadeProfessor();
+        carregarAgendaProfessor();
+    }
+
+    function renderizarCalendarioAgendaProfessor() {
+        const calendario = document.getElementById("calendario-agenda-professor");
+        const titulo = document.getElementById("mes-ano-agenda-professor");
+        const nomesMeses = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+        titulo.textContent = `${nomesMeses[mesAgendaProfessor]} de ${anoAgendaProfessor}`;
+        calendario.innerHTML = "";
+
+        ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"].forEach(nome => {
+            const cabecalho = document.createElement("div");
+            cabecalho.className = "agenda-prof-week";
+            cabecalho.textContent = nome;
+            calendario.appendChild(cabecalho);
+        });
+
+        const primeiroDia = new Date(anoAgendaProfessor, mesAgendaProfessor, 1).getDay();
+        const quantidadeDias = new Date(anoAgendaProfessor, mesAgendaProfessor + 1, 0).getDate();
+
+        for (let i = 0; i < primeiroDia; i++) calendario.appendChild(document.createElement("div"));
+
+        for (let dia = 1; dia <= quantidadeDias; dia++) {
+            const data = `${anoAgendaProfessor}-${String(mesAgendaProfessor+1).padStart(2,"0")}-${String(dia).padStart(2,"0")}`;
+            const bloqueado = diasBloqueadosAgendaProfessor[data] === true;
+            const botao = document.createElement("button");
+            botao.type = "button";
+            botao.className = "agenda-prof-day";
+            if (data === diaSelecionadoAgendaProfessor) botao.classList.add("selecionado");
+            if (bloqueado) botao.style.cssText += ";background:#512b30;border-color:#ef777f;";
+            else botao.style.cssText += ";background:#244b36;border-color:#4ade80;";
+            const numero = document.createElement("strong");
+            numero.textContent = dia;
+            botao.appendChild(numero);
+            const marcador = document.createElement("small");
+            marcador.textContent = bloqueado ? "Fechado" : "Aberto";
+            marcador.style.color = bloqueado ? "#ff929b" : "#7ee29b";
+            botao.appendChild(marcador);
+            botao.addEventListener("click", () => {
+                diaSelecionadoAgendaProfessor = data;
+                renderizarCalendarioAgendaProfessor();
+                atualizarStatusDisponibilidadeProfessor();
+                carregarAgendaProfessor();
+            });
+            calendario.appendChild(botao);
+        }
+    }
+
+    function atualizarStatusDisponibilidadeProfessor() {
+        const bloqueado = diasBloqueadosAgendaProfessor[diaSelecionadoAgendaProfessor] === true;
+        document.getElementById("titulo-dia-agenda-professor").textContent = `Funcionamento em ${formatarDataAgendaProfessor(diaSelecionadoAgendaProfessor)}`;
+        document.getElementById("status-disponibilidade-professor").textContent = bloqueado
+            ? "A academia estará fechada neste dia. Os alunos não podem agendar."
+            : "A academia estará aberta neste dia. Os alunos podem agendar normalmente.";
+        const botao = document.getElementById("btn-alterar-disponibilidade");
+        botao.textContent = bloqueado ? "Desbloquear dia" : "Bloquear dia";
+        botao.style.background = bloqueado ? "#218838" : "#a8323e";
+    }
+
+    async function alternarDisponibilidadeProfessor() {
+        const professorId = Number(localStorage.getItem("id_usuario"));
+        const novoEstado = diasBloqueadosAgendaProfessor[diaSelecionadoAgendaProfessor] !== true;
+        try {
+            const resposta = await fetch(`${API_BASE}/agenda/professor/disponibilidade`, {
+                method: "POST",
+                headers: {"Content-Type":"application/json"},
+                body: JSON.stringify({professor_id: professorId, data: diaSelecionadoAgendaProfessor, bloqueado: novoEstado})
+            });
+            const resultado = await resposta.json();
+            if (!resposta.ok) throw new Error(resultado.mensagem || "Não foi possível alterar o dia.");
+            if (novoEstado) diasBloqueadosAgendaProfessor[diaSelecionadoAgendaProfessor] = true;
+            else delete diasBloqueadosAgendaProfessor[diaSelecionadoAgendaProfessor];
+            renderizarCalendarioAgendaProfessor();
+            atualizarStatusDisponibilidadeProfessor();
+        } catch (erro) {
+            alert(erro.message || "Não foi possível conectar ao servidor.");
+        }
+    }
+
+    async function carregarAgendaProfessor() {
+        const lista = document.getElementById("lista-agenda-professor");
+        const resumo = document.getElementById("resumo-agenda-professor");
+        const professorId = Number(localStorage.getItem("id_usuario"));
+        const data = diaSelecionadoAgendaProfessor;
+        lista.innerHTML = '<li style="color:#ccc;">Carregando agendamentos...</li>';
+
+        if (!professorId) {
+            resumo.textContent = "Não foi possível identificar o professor. Faça login novamente.";
+            return;
+        }
+
+        try {
+            const parametros = new URLSearchParams({data, professor_id: professorId});
+            const resposta = await fetch(`${API_BASE}/agenda/professor?${parametros.toString()}`);
+            const agendamentos = await resposta.json();
+            if (!resposta.ok) throw new Error(agendamentos.mensagem || "Não foi possível consultar a agenda.");
+
+            agendamentosAgendaProfessor = agendamentos;
+            resumo.textContent = `${agendamentos.length} treino(s) agendado(s)`;
+            lista.innerHTML = "";
+
+            if (!agendamentos.length) {
+                const vazio = document.createElement("li");
+                vazio.textContent = "Nenhum aluno agendou treino nesta data.";
+                vazio.style.color = "#ccc";
+                lista.appendChild(vazio);
+                return;
+            }
+
+            agendamentos.forEach(agendamento => {
+                const item = document.createElement("li");
+                const aluno = document.createElement("strong");
+                aluno.textContent = `${agendamento.horario} — ${agendamento.aluno_nome}`;
+                item.appendChild(aluno);
+                const treino = document.createElement("p");
+                treino.style.cssText = "margin:8px 0;color:#ddd;";
+                treino.textContent = `Treino: ${agendamento.treino_nome}`;
+                item.appendChild(treino);
+                (agendamento.exercicios || []).forEach(exercicio => {
+                    const linha = document.createElement("p");
+                    linha.style.cssText = "margin:4px 0;color:#bbb;font-size:13px;";
+                    linha.textContent = `${exercicio.nome} — ${exercicio.series} séries de ${exercicio.repeticoes} repetições`;
+                    item.appendChild(linha);
+                });
+                lista.appendChild(item);
+            });
+        } catch (erro) {
+            console.error("Erro ao carregar agenda:", erro);
+            resumo.textContent = "Não foi possível carregar os agendamentos.";
+            lista.innerHTML = `<li style="color:#ff929b;">${erro.message || "Erro de conexão com o servidor."}</li>`;
+        }
     }
 
     function filtrarTreinos() {
@@ -381,7 +559,7 @@
         const lista = document.getElementById("lista-treinos");
 
         try {
-            const resposta = await fetch(`${window.API_BASE}/exercicios`);
+            const resposta = await fetch(`${API_BASE}/exercicios`);
             const exercicios = await resposta.json();
 
             if (!resposta.ok) {
@@ -448,11 +626,13 @@
 
             filtrarTreinos();
 
-            document.getElementById('btn-alunos').style.borderColor = nomeAba === 'alunos' ? '#007bff' : 'transparent';
-            document.getElementById('btn-alunos').style.color = nomeAba === 'alunos' ? 'white' : '#aaa';
-
-            document.getElementById('btn-agenda').style.borderColor = nomeAba === 'agenda' ? '#007bff' : 'transparent';
-            document.getElementById('btn-agenda').style.color = nomeAba === 'agenda' ? 'white' : '#aaa';
+        } catch (erro) {
+            console.error("Erro ao carregar exercícios:", erro);
+            lista.innerHTML = `
+                <li style="padding: 18px; color: #ff929b;">
+                    Não foi possível carregar os exercícios.
+                </li>
+            `;
         }
     }
 
@@ -480,7 +660,7 @@
         dados.append("descricao", descricao);
 
         try {
-            const resposta = await fetch(`${window.API_BASE}/cadastro/exercicio`, {
+            const resposta = await fetch(`${API_BASE}/cadastro/exercicio`, {
                 method: "POST",
                 body: dados
             });
@@ -529,7 +709,7 @@
         const lista = document.getElementById("lista-alunos");
 
         try {
-            const resposta = await fetch(`${window.API_BASE}/alunos`);
+            const resposta = await fetch(`${API_BASE}/alunos`);
             const alunos = await resposta.json();
 
             if (!resposta.ok) {
@@ -615,7 +795,7 @@
 
         try {
             const resposta = await fetch(
-                `${window.API_BASE}/treinos/${idAluno}`
+                `${API_BASE}/treinos/${idAluno}`
             );
 
             if (!resposta.ok) {
@@ -914,7 +1094,7 @@
 
         try {
             const resposta = await fetch(
-                `${window.API_BASE}/treinos/${treinoEditandoId}`,
+                `${API_BASE}/treinos/${treinoEditandoId}`,
                 {
                     method: "PUT",
                     headers: {
@@ -946,6 +1126,10 @@
             alert("Não foi possível conectar ao servidor.");
         }
     }
+
+    renderizarCalendarioAgendaProfessor();
+    carregarDisponibilidadeProfessor();
+    atualizarStatusDisponibilidadeProfessor();
 
     carregarExercicios();
     carregarAlunos();
