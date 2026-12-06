@@ -69,9 +69,11 @@
 
     </form>
 
-    <script src="config.js"></script>
     <script>
-        document.querySelector("form").action = `${window.API_BASE}/cadastro/aluno`;
+        const API_BASE = "http://127.0.0.1:5000";
+    </script>
+    <script>
+        document.querySelector("form").action = `${API_BASE}/cadastro/aluno`;
     </script>
 </body>
 </html>
