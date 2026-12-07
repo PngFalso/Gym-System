@@ -1,9 +1,8 @@
-import os
 import mysql.connector
+import os
 from dotenv import load_dotenv
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-load_dotenv(os.path.join(BASE_DIR, ".env"))
+load_dotenv()
 
 def conectar_banco():
     host = os.getenv("DB_HOST")
