@@ -10,7 +10,10 @@ import mysql.connector
 cadastro_bp = Blueprint("cadastro", __name__)
 
 
+
 def cadastrar_usuario(creator, tabela, tipo):
+    from datetime import date
+
     nome = request.form.get("nome", "").strip()
     data_nascimento = request.form.get("data_nascimento", "").strip()
     telefone = request.form.get("telefone", "").strip()
@@ -19,18 +22,62 @@ def cadastrar_usuario(creator, tabela, tipo):
     cpf = re.sub(r"\D", "", request.form.get("cpf", ""))
     senha = request.form.get("senha", "")
 
-    campos = [nome, data_nascimento, telefone, genero, email, cpf, senha]
+    campos = {}
 
-    if any(not campo for campo in campos):
+    if not nome:
+        campos["nome"] = "Informe seu nome completo."
+    elif len(nome) < 3:
+        campos["nome"] = "O nome deve ter pelo menos 3 caracteres."
+
+    if not data_nascimento:
+        campos["data_nascimento"] = "Informe sua data de nascimento."
+    else:
+        try:
+            nascimento = date.fromisoformat(data_nascimento)
+            if nascimento >= date.today():
+                campos["data_nascimento"] = "A data de nascimento deve ser anterior à data atual."
+        except ValueError:
+            campos["data_nascimento"] = "Informe uma data válida."
+
+    telefone_numeros = re.sub(r"\D", "", telefone)
+    if not telefone:
+        campos["telefone"] = "Informe seu telefone."
+    elif len(telefone_numeros) not in (10, 11):
+        campos["telefone"] = "Informe um telefone com DDD e 10 ou 11 números."
+
+    if not genero:
+        campos["genero"] = "Preencha este campo."
+
+    if not email:
+        campos["email"] = "Informe seu e-mail."
+    elif not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+        campos["email"] = "Informe um endereço de e-mail válido."
+
+    if not cpf:
+        campos["cpf"] = "Informe seu CPF."
+    elif len(cpf) != 11 or cpf == cpf[0] * 11:
+        campos["cpf"] = "Informe um CPF válido com 11 números."
+    else:
+        numeros = [int(digito) for digito in cpf]
+        soma = sum(numeros[i] * (10 - i) for i in range(9))
+        primeiro = (soma * 10) % 11
+        primeiro = 0 if primeiro == 10 else primeiro
+        soma = sum(numeros[i] * (11 - i) for i in range(10))
+        segundo = (soma * 10) % 11
+        segundo = 0 if segundo == 10 else segundo
+        if numeros[9] != primeiro or numeros[10] != segundo:
+            campos["cpf"] = "Os números verificadores do CPF não conferem."
+
+    if not senha:
+        campos["senha"] = "Informe uma senha."
+    elif len(senha) < 6:
+        campos["senha"] = "A senha deve ter pelo menos 6 caracteres."
+
+    if campos:
         return jsonify({
             "status": "erro",
-            "mensagem": "Preencha todos os campos obrigatórios."
-        }), 400
-
-    if len(cpf) != 11:
-        return jsonify({
-            "status": "erro",
-            "mensagem": "CPF inválido."
+            "mensagem": "Existem campos que precisam ser corrigidos.",
+            "campos": campos
         }), 400
 
     conexao = None
@@ -40,15 +87,20 @@ def cadastrar_usuario(creator, tabela, tipo):
         conexao = conectar_banco()
         cursor = conexao.cursor()
 
-        cursor.execute(
-            "SELECT id_usuario FROM usuarios WHERE cpf = %s OR email = %s",
-            (cpf, email)
-        )
-
+        cursor.execute("SELECT id_usuario FROM usuarios WHERE cpf = %s", (cpf,))
         if cursor.fetchone():
             return jsonify({
                 "status": "erro",
-                "mensagem": "CPF ou e-mail já cadastrado."
+                "mensagem": "Existem campos que precisam ser corrigidos.",
+                "campos": {"cpf": "Este CPF já está cadastrado."}
+            }), 409
+
+        cursor.execute("SELECT id_usuario FROM usuarios WHERE email = %s", (email,))
+        if cursor.fetchone():
+            return jsonify({
+                "status": "erro",
+                "mensagem": "Existem campos que precisam ser corrigidos.",
+                "campos": {"email": "Este e-mail já está cadastrado."}
             }), 409
 
         dados = {
@@ -69,22 +121,13 @@ def cadastrar_usuario(creator, tabela, tipo):
             (cpf, nome, email, data_nascimento, telefone, genero, senha)
             VALUES (%s, %s, %s, %s, %s, %s, %s)
         """, (
-            dados_usuario["cpf"],
-            dados_usuario["nome"],
-            dados_usuario["email"],
-            dados_usuario["data_nascimento"],
-            dados_usuario["telefone"],
-            dados_usuario["genero"],
-            dados_usuario["senha"]
+            dados_usuario["cpf"], dados_usuario["nome"], dados_usuario["email"],
+            dados_usuario["data_nascimento"], dados_usuario["telefone"],
+            dados_usuario["genero"], dados_usuario["senha"]
         ))
 
         id_usuario = cursor.lastrowid
-
-        cursor.execute(
-            f"INSERT INTO {tabela} (id_usuario) VALUES (%s)",
-            (id_usuario,)
-        )
-
+        cursor.execute(f"INSERT INTO {tabela} (id_usuario) VALUES (%s)", (id_usuario,))
         conexao.commit()
 
         return jsonify({
@@ -95,27 +138,24 @@ def cadastrar_usuario(creator, tabela, tipo):
     except mysql.connector.IntegrityError:
         if conexao:
             conexao.rollback()
-
         return jsonify({
             "status": "erro",
-            "mensagem": "CPF ou e-mail já cadastrado."
+            "mensagem": "Não foi possível concluir o cadastro.",
+            "campos": {"email": "Este e-mail ou CPF já está cadastrado. Confira os dados informados."}
         }), 409
 
     except mysql.connector.Error as erro:
         print("Erro MySQL:", erro)
-
         if conexao:
             conexao.rollback()
-
         return jsonify({
             "status": "erro",
-            "mensagem": "Erro ao realizar o cadastro."
+            "mensagem": "Ocorreu um problema ao salvar o cadastro. Tente novamente."
         }), 500
 
     finally:
         if cursor:
             cursor.close()
-
         if conexao:
             conexao.close()
 
