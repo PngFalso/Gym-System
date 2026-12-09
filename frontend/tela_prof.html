@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel do Professor</title>
     <style>
         /* Estilos da agenda */
@@ -131,6 +132,13 @@
         .agenda-prof-lista li { padding:14px 4px; border-bottom:1px solid #494141; }
         .agenda-prof-lista li:last-child { border-bottom:0; }
         @media(max-width:760px) { .agenda-prof-layout { grid-template-columns:1fr; } }
+
+        @media (max-width: 700px) {
+            header { flex-wrap: wrap; padding: 12px 16px !important; gap: 12px; }
+            header nav { flex-wrap: wrap; }
+            header nav button { font-size: 15px !important; padding: 7px 9px !important; }
+            main { padding: 18px 14px !important; }
+        }
     </style>
 </head>
 <body style="background-color: rgb(34, 27, 27); margin: 0; font-family: sans-serif; color: white;">
@@ -149,8 +157,9 @@
             </button>
         </nav>
 
-        <div style="font-size: 18px; font-weight: bold;" id="nome-professor">
-            Nome_professor
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="font-size:18px;font-weight:bold;" id="nome-professor">Nome_professor</div>
+            <button type="button" onclick="sairSistema()" style="background:#514646;color:white;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;">Sair</button>
         </div>
     </header>
 
@@ -160,9 +169,9 @@
         <section id="aba-treinos" style="display: block;">
             
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <h2 style="margin: 0;">Gerenciamento de Exercício</h2>
+                <div><h2 style="margin: 0 0 6px;">Gerenciamento de Exercício</h2><p style="margin:0;color:#bbb;font-size:14px;">Cadastre e consulte os exercícios disponíveis para montar os treinos dos alunos.</p></div>
                 
-                <button onclick="window.location.href='cadas_treino.html'" style="background-color: #28a745; color: white; border: none; font-size: 16px; font-weight: bold; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
+                <button type="button" onclick="abrirSubtelaCriarExercicio()" style="background-color: #28a745; color: white; border: none; font-size: 16px; font-weight: bold; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
                     Criar Exercício
                 </button>
             </div>
@@ -220,7 +229,7 @@
         <section id="aba-alunos" style="display: none;">
             <div id="visao-lista-alunos">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                    <h2 style="margin: 0;">Lista de Alunos</h2>
+                    <div><h2 style="margin: 0 0 6px;">Lista de Alunos</h2><p style="margin:0;color:#bbb;font-size:14px;">Selecione um aluno para consultar, criar ou editar os treinos dele.</p></div>
                 </div>
 
                 <input
@@ -266,7 +275,7 @@
         <section id="aba-agenda" style="display: none;">
             <div style="margin-bottom:18px;">
                 <h2 style="margin:0 0 6px;">Agenda de Treinos</h2>
-                <p style="color:#ccc; margin:0;">Libere os dias em que a academia estará aberta. Os alunos só poderão agendar treinos nas datas liberadas.</p>
+                <p style="color:#ccc; margin:0;">A academia fica aberta por padrão. Selecione uma data no calendário para bloquear os dias em que estará fechada.</p>
             </div>
 
             <div class="agenda-prof-layout">
@@ -297,10 +306,77 @@
 
     <!-- Scripts da interface -->
 
+
+    <div id="subtela-criar-exercicio" onclick="if(event.target===this) fecharSubtelaCriarExercicio()" style="display:none;position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:18px;">
+        <div style="width:min(520px,100%);background:#2b2525;border:1px solid #555;border-radius:10px;padding:22px;max-height:90vh;overflow:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;">
+                <h2 style="margin:0;">Cadastrar exercício</h2>
+                <button type="button" onclick="fecharSubtelaCriarExercicio()" style="background:#514646;color:white;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;">Fechar</button>
+            </div>
+            <p style="color:#ccc;margin-top:0;">Preencha os dados para adicionar um exercício à lista da academia.</p>
+            <form id="form-exercicio" onsubmit="salvarNovoExercicio(event)">
+                <label for="input-nome-exercicio" style="display:block;margin:12px 0 6px;">Nome do exercício</label>
+                <input id="input-nome-exercicio" required maxlength="100" style="width:100%;box-sizing:border-box;padding:10px;border-radius:6px;background:#302828;color:white;border:1px solid #666;">
+                <label for="input-maquina-exercicio" style="display:block;margin:12px 0 6px;">Máquina ou equipamento</label>
+                <input id="input-maquina-exercicio" required maxlength="100" style="width:100%;box-sizing:border-box;padding:10px;border-radius:6px;background:#302828;color:white;border:1px solid #666;">
+                <label for="input-descricao-exercicio" style="display:block;margin:12px 0 6px;">Descrição</label>
+                <textarea id="input-descricao-exercicio" required rows="4" style="width:100%;box-sizing:border-box;padding:10px;border-radius:6px;background:#302828;color:white;border:1px solid #666;resize:vertical;"></textarea>
+                <button type="submit" style="width:100%;margin-top:18px;background:#218838;color:white;border:0;border-radius:6px;padding:12px;font-weight:bold;cursor:pointer;">Salvar exercício</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="subtela-editar-treino" onclick="if(event.target===this) fecharSubtelaEditarTreino()" style="display:none;position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:18px;">
+        <div style="width:min(650px,100%);background:#2b2525;border:1px solid #555;border-radius:10px;padding:22px;max-height:90vh;overflow:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;">
+                <h2 style="margin:0;">Editar treino</h2>
+                <button type="button" onclick="fecharSubtelaEditarTreino()" style="background:#514646;color:white;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;">Fechar</button>
+            </div>
+            <form id="form-editar-treino" onsubmit="salvarEdicaoTreino(event)">
+                <label for="input-nome-treino-edicao" style="display:block;margin:12px 0 6px;">Nome do treino</label>
+                <input id="input-nome-treino-edicao" required maxlength="100" style="width:100%;box-sizing:border-box;padding:10px;border-radius:6px;background:#302828;color:white;border:1px solid #666;">
+                <label for="input-descricao-treino-edicao" style="display:block;margin:12px 0 6px;">Descrição</label>
+                <textarea id="input-descricao-treino-edicao" rows="3" style="width:100%;box-sizing:border-box;padding:10px;border-radius:6px;background:#302828;color:white;border:1px solid #666;resize:vertical;"></textarea>
+                <h3>Exercícios do treino</h3>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <select id="select-exercicio-edicao" style="flex:1;min-width:180px;padding:10px;background:#302828;color:white;border:1px solid #666;border-radius:6px;"><option value="">Selecione um exercício</option></select>
+                    <button type="button" onclick="adicionarExercicioEdicao()" style="background:#1769aa;color:white;border:0;border-radius:6px;padding:10px 14px;cursor:pointer;">Adicionar</button>
+                </div>
+                <ul id="lista-exercicios-edicao" style="list-style:none;padding:0;margin:14px 0;"></ul>
+                <button type="submit" style="width:100%;background:#218838;color:white;border:0;border-radius:6px;padding:12px;font-weight:bold;cursor:pointer;">Salvar alterações</button>
+            </form>
+        </div>
+    </div>
+
+<div id="aviso-sistema" role="status" aria-live="polite" style="position:fixed;right:20px;bottom:20px;z-index:9999;max-width:min(420px,calc(100% - 40px));padding:14px 18px;border-radius:8px;background:#3b3535;color:white;border:1px solid #777;box-shadow:0 4px 14px rgba(0,0,0,.35);display:none;font-weight:bold;"></div>
 <script>
         const API_BASE = "http://127.0.0.1:5000";
     </script>
 <script>
+    function sairSistema() {
+        localStorage.removeItem("id_usuario");
+        localStorage.removeItem("nome_usuario");
+        localStorage.removeItem("tipo_usuario");
+        window.location.href = "entrada.html";
+    }
+
+    let temporizadorAviso = null;
+
+    function mostrarAviso(mensagem) {
+        const aviso = document.getElementById("aviso-sistema");
+        if (!aviso) {
+            window.alert(mensagem);
+            return;
+        }
+        aviso.textContent = mensagem;
+        aviso.style.display = "block";
+        const sucesso = /sucesso|cadastrado|agendado|salvo|desbloqueado|bloqueado com sucesso/i.test(mensagem);
+        aviso.style.borderColor = sucesso ? "#4ade80" : "#ef777f";
+        aviso.style.background = sucesso ? "#203b2b" : "#48282b";
+        clearTimeout(temporizadorAviso);
+        temporizadorAviso = setTimeout(() => aviso.style.display = "none", 4200);
+    }
+
     let alunoAtualId = null;
     let alunoAtualNome = "";
 
@@ -350,10 +426,6 @@
         }
 
         if (nomeAba === "agenda") {
-            const campoData = document.getElementById("filtro-data-agenda");
-            if (!campoData.value) {
-                campoData.value = obterDataHojeAgenda();
-            }
             carregarAgendaProfessor();
         }
     }
@@ -394,7 +466,7 @@
             atualizarStatusDisponibilidadeProfessor();
         } catch (erro) {
             console.error("Erro ao carregar dias bloqueados:", erro);
-            alert(erro.message || "Não foi possível carregar os dias bloqueados.");
+            mostrarAviso(erro.message || "Não foi possível carregar os dias bloqueados.");
         }
     }
 
@@ -485,8 +557,9 @@
             else delete diasBloqueadosAgendaProfessor[diaSelecionadoAgendaProfessor];
             renderizarCalendarioAgendaProfessor();
             atualizarStatusDisponibilidadeProfessor();
+            mostrarAviso(novoEstado ? "Dia bloqueado com sucesso." : "Dia desbloqueado com sucesso.");
         } catch (erro) {
-            alert(erro.message || "Não foi possível conectar ao servidor.");
+            mostrarAviso(erro.message || "Não foi possível conectar ao servidor.");
         }
     }
 
@@ -668,7 +741,7 @@
             const resultado = await resposta.json();
 
             if (!resposta.ok) {
-                alert(resultado.mensagem || "Erro ao cadastrar exercício.");
+                mostrarAviso(resultado.mensagem || "Erro ao cadastrar exercício.");
                 return;
             }
 
@@ -676,11 +749,11 @@
 
             fecharSubtelaCriarExercicio();
 
-            alert("Exercício cadastrado com sucesso!");
+            mostrarAviso("Exercício cadastrado com sucesso!");
 
         } catch (erro) {
             console.error("Erro:", erro);
-            alert("Não foi possível conectar ao servidor.");
+            mostrarAviso("Não foi possível conectar ao servidor.");
         }
     }
 
@@ -946,12 +1019,12 @@
         const idExercicio = Number(select.value);
 
         if (!idExercicio) {
-            alert("Selecione um exercício.");
+            mostrarAviso("Selecione um exercício.");
             return;
         }
 
         if (exerciciosEdicao.some(e => e.id_exercicio === idExercicio)) {
-            alert("Esse exercício já está no treino.");
+            mostrarAviso("Esse exercício já está no treino.");
             return;
         }
 
@@ -960,7 +1033,7 @@
         );
 
         if (!exercicio) {
-            alert("Exercício não encontrado.");
+            mostrarAviso("Exercício não encontrado.");
             return;
         }
 
@@ -1076,7 +1149,7 @@
         const descricao = document.getElementById("input-descricao-treino-edicao").value.trim();
 
         if (!nome || exerciciosEdicao.length === 0) {
-            alert("Informe o nome e adicione pelo menos um exercício.");
+            mostrarAviso("Informe o nome e adicione pelo menos um exercício.");
             return;
         }
 
@@ -1088,7 +1161,7 @@
         );
 
         if (!validos) {
-            alert("Séries e repetições devem ser números inteiros maiores que zero.");
+            mostrarAviso("Séries e repetições devem ser números inteiros maiores que zero.");
             return;
         }
 
@@ -1111,7 +1184,7 @@
             const resultado = await resposta.json();
 
             if (!resposta.ok) {
-                alert(resultado.mensagem || "Erro ao atualizar treino.");
+                mostrarAviso(resultado.mensagem || "Erro ao atualizar treino.");
                 return;
             }
 
@@ -1119,11 +1192,11 @@
 
             await abrirTreinosAluno(alunoAtualId, alunoAtualNome);
 
-            alert("Treino atualizado com sucesso!");
+            mostrarAviso("Treino atualizado com sucesso!");
 
         } catch (erro) {
             console.error("Erro ao editar treino:", erro);
-            alert("Não foi possível conectar ao servidor.");
+            mostrarAviso("Não foi possível conectar ao servidor.");
         }
     }
 
