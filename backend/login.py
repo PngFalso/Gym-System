@@ -18,8 +18,7 @@ def realizar_login():
 
     tabelas = {
         "aluno": "alunos",
-        "professor": "professores",
-        "funcionario": "funcionarios"
+        "professor": "professores"
     }
 
     if not email or not senha or tipo not in tabelas:

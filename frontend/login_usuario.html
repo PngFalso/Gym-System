@@ -32,7 +32,11 @@
             event.preventDefault();
 
             const mensagem = document.getElementById("mensagem-login");
-            mensagem.textContent = "Verificando acesso...";
+            const botao = event.currentTarget.querySelector('button[type="submit"]');
+            mensagem.style.color = "#fff";
+            mensagem.textContent = "Verificando seus dados...";
+            botao.disabled = true;
+            botao.textContent = "Aguarde...";
 
             try {
                 const resposta = await fetch(`${API_BASE}/login`, {
@@ -48,7 +52,10 @@
                 const dados = await resposta.json();
 
                 if (!resposta.ok) {
+                    mensagem.style.color = "#ff9999";
                     mensagem.textContent = dados.erro || "Não foi possível realizar o login.";
+                    botao.disabled = false;
+                    botao.textContent = "Confirmar";
                     return;
                 }
 
@@ -58,7 +65,10 @@
                 window.location.href = "tela-aluno.html";
             } catch (erro) {
                 console.error("Erro no login:", erro);
-                mensagem.textContent = "Não foi possível conectar ao servidor.";
+                mensagem.style.color = "#ff9999";
+                mensagem.textContent = "Não foi possível conectar ao servidor. Verifique se o backend está aberto.";
+                botao.disabled = false;
+                botao.textContent = "Confirmar";
             }
         });
     </script>
